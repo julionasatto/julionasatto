@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jogo: Tipos de Sujeito</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+    .quiz-container { background: white; padding: 20px; border-radius: 10px; max-width: 600px; margin: auto; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    h1 { text-align: center; }
+    .question { margin-bottom: 20px; }
+    .options button { display: block; width: 100%; margin: 5px 0; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 5px; background: #e0e0e0; cursor: pointer; }
+    .options button.correct { background-color: #c8e6c9; }
+    .options button.incorrect { background-color: #ffcdd2; }
+    .hidden { display: none; }
+    .feedback { font-weight: bold; margin-top: 10px; }
+    #next-btn { margin-top: 20px; }
+    #score { text-align: center; font-size: 18px; margin-top: 20px; }
+    #wrong-answers { margin-top: 20px; }
+    .wrong-question { color: #000; margin-bottom: 10px; }
+    .correct-answer { color: #1565c0; }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>Tipos de Sujeito</h1>
+    <div id="quiz"></div>
+    <button id="next-btn" class="hidden">Próxima</button>
+    <div id="score"></div>
+    <div id="wrong-answers"></div>
+  </div>
+
+  <script>
+    const questions = [
+      { text: "Apresenta apenas um núcleo.", options: ["Sujeito simples", "Sujeito composto", "Sujeito desinencial"], answer: 0 },
+      { text: "Apresenta mais de um núcleo.", options: ["Sujeito simples", "Sujeito composto", "Sujeito desinencial"], answer: 1 },
+      { text: "Pode ser identificado apenas pela desinência verbal.", options: ["Sujeito simples", "Sujeito composto", "Sujeito desinencial"], answer: 2 },
+      { text: "Vamos à festa da Maria no sábado.", options: ["Sujeito simples", "Sujeito composto", "Sujeito desinencial"], answer: 2 },
+      { text: "Minha mãe e eu gostamos muito de música clássica.", options: ["Sujeito simples", "Sujeito composto", "Sujeito desinencial"], answer: 1 },
+      { text: "Eles decidiram trocar o horário do treino sem consultar ninguém.", options: ["Sujeito simples", "Sujeito composto", "Sujeito desinencial"], answer: 0 },
+      { text: "Tenha cuidado ao atravessar a rua.", options: ["Sujeito simples", "Sujeito composto", "Sujeito desinencial"], answer: 2 },
+      { text: "A gente desistiu de ir à festa da Joana.", options: ["Sujeito simples", "Sujeito composto", "Sujeito desinencial"], answer: 0 },
+      { text: "Não sabemos como resolver esse problema.", options: ["Sujeito simples", "Sujeito composto", "Sujeito desinencial"], answer: 2 },
+      { text: "Eu e você temos de conversar mais tarde.", options: ["Sujeito simples", "Sujeito composto", "Sujeito desinencial"], answer: 1 },
+      { text: "Compaixão e coragem são qualidades admiráveis.", options: ["Sujeito simples", "Sujeito composto", "Sujeito desinencial"], answer: 1 },
+      { text: "Apresentei o trabalho na segunda-feira.", options: ["Sujeito simples", "Sujeito composto", "Sujeito desinencial"], answer: 2 },
+      { text: "As casinhas dos beija-flores estão vazias.", options: ["Sujeito simples", "Sujeito composto", "Sujeito desinencial"], answer: 0 }
+    ];
+
+    const quiz = document.getElementById("quiz");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreDisplay = document.getElementById("score");
+    const wrongAnswersDisplay = document.getElementById("wrong-answers");
+    let currentQuestion = 0;
+    let score = 0;
+    let wrongAnswers = [];
+
+    function showQuestion(index) {
+      const q = questions[index];
+      quiz.innerHTML = `<div class="question"><strong>${index + 1}.</strong> ${q.text}</div>`;
+      const optionsDiv = document.createElement("div");
+      optionsDiv.classList.add("options");
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.addEventListener("click", () => handleAnswer(btn, i, q.answer, q.text, q.options[q.answer]));
+        optionsDiv.appendChild(btn);
+      });
+      quiz.appendChild(optionsDiv);
+      nextBtn.classList.add("hidden");
+    }
+
+    function handleAnswer(button, selectedIndex, correctIndex, questionText, correctText) {
+      const buttons = quiz.querySelectorAll("button");
+      buttons.forEach(btn => btn.disabled = true);
+      if (selectedIndex === correctIndex) {
+        button.classList.add("correct");
+        score++;
+      } else {
+        button.classList.add("incorrect");
+        buttons[correctIndex].classList.add("correct");
+        wrongAnswers.push({ question: questionText, correct: correctText });
+      }
+      nextBtn.classList.remove("hidden");
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion(currentQuestion);
+      } else {
+        quiz.innerHTML = `<h2>Fim do jogo!</h2><p>Você concluiu todas as questões.</p>`;
+        scoreDisplay.innerHTML = `<p><strong>Você acertou ${score} de ${questions.length} questões.</strong></p>`;
+        if (wrongAnswers.length > 0) {
+          let list = '<h3>Questões que você errou:</h3><ul>';
+          wrongAnswers.forEach(item => {
+            list += `<li><span class="wrong-question"><strong>Pergunta:</strong> ${item.question}</span><br><span class="correct-answer"><strong>Resposta correta:</strong> ${item.correct}</span></li>`;
+          });
+          list += '</ul>';
+          wrongAnswersDisplay.innerHTML = list;
+        }
+        nextBtn.classList.add("hidden");
+      }
+    });
+
+    showQuestion(currentQuestion);
+  </script>
+</body>
+</html>
